@@ -321,7 +321,14 @@ SUBHOOK_EXPORT int SUBHOOK_API subhook_disasm(void *src, int *reloc_op_offset) {
     len += 2;
   }
   if (opcodes[i].flags & IMM32) {
-    len += operand_size;
+    /* Bernalillo RP (28/11/2026) : avec REX.W, l'immediat reste sur 32 bits (etendu en signe),
+     * sauf pour MOV r64, imm64 (B8+r). Avant : 8 octets comptes pour "48 81 EC imm32" (sub rsp, imm32)
+     * -> trampoline coupe au milieu de l'instruction suivante -> plantage du serveur au premier paquet vocal. */
+    if (operand_size == 8 && (opcode & 0xF8) != 0xB8) {
+      len += 4;
+    } else {
+      len += operand_size;
+    }
   }
 
   return len;
