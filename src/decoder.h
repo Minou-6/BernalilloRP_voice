@@ -24,6 +24,8 @@ public:
 
 private:
     bool Ensure();
+    // Bernalillo RP (28/11/2026) : trames Opus "longueur, sequence, donnees" ajoutees a out
+    void DecodeFrames(const uint8_t* data, size_t size, std::vector<int16_t>& out);
 
     OpusDecoder* m_decoder = nullptr;
 };
